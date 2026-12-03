@@ -29,7 +29,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnTestBridge.setOnClickListener {
-            val launched = BridgeRouter.route(
+            val launched = BridgeRouter.routeIntent(
                 this,
                 Intent(Intent.ACTION_VIEW, Uri.parse("https://youtube.com"))
             )
