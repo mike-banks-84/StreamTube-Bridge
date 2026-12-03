@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer rounded stream pill -->
+    <path
+        android:fillColor="#FF5449"
+        android:pathData="M34,34h40c6.63,0 12,5.37 12,12v16c0,6.63 -5.37,12 -12,12H34c-6.63,0 -12,-5.37 -12,-12V46C22,39.37 27.37,34 34,34z" />
+
+    <!-- Inner bridge play + forward chevron -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,44.5v19l15,-9.5z" />
+    <path
+        android:fillColor="#FFDAD6"
+        android:pathData="M61,45.5l4,0l6,8.5l-6,8.5l-4,0l6,-8.5z" />
+</vector>
