@@ -1,11 +1,12 @@
 package com.banks.android.youtube
 
-import android.content.Intent
-import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
-import android.widget.Toast
+import android.view.WindowManager
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.banks.android.youtube.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -13,29 +14,48 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        super.onCreate()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                } else {
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
+        }
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setupButtons()
-    }
-
-    private fun setupButtons() {
-        binding.btnOpenDefaultLinks.setOnClickListener {
-            val intent = Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS).apply {
-                data = Uri.parse("package:$packageName")
-            }
-            startActivity(intent)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
         }
 
+        setupUI()
+    }
+
+    private fun setupUI() {
+        val targetApp = BridgeRouter.getTargetAppPackage(this)
+        val targetName = BridgeRouter.getTargetAppName(this)
+        val isInstalled = BridgeRouter.isTargetInstalled(this)
+
+        binding.tvStatus.text = if (isInstalled) {
+            getString(R.string.status_connected, targetName)
+        } else {
+            getString(R.string.status_not_installed, targetName)
+        }
+
+        binding.tvPackageInfo.text = getString(R.string.package_info_format, targetApp)
+
         binding.btnTestBridge.setOnClickListener {
-            val launched = BridgeRouter.routeIntent(
-                this,
-                Intent(Intent.ACTION_VIEW, Uri.parse("https://youtube.com"))
-            )
-            if (!launched) {
-                Toast.makeText(this, "StreamTube is not installed", Toast.LENGTH_SHORT).show()
-            }
+            BridgeRouter.openTestVideo(this)
         }
     }
 }
