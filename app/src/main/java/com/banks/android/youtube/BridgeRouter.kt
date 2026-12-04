@@ -7,6 +7,16 @@ import android.net.Uri
 
 object BridgeRouter {
 
+    // Primary target: StreamTube (phone port of SmartTube)
+    // https://github.com/shreyas-bangera/streamtube
+    private val PREFERRED_PACKAGES = listOf(
+        "org.smarttube.phone",          // StreamTube (correct target)
+        "org.smarttube.beta",
+        "org.smarttube.stable",
+        "org.smarttube.next",
+        "org.schabi.newpipe"
+    )
+
     fun routeIntent(context: Context, incoming: Intent?): Boolean {
         val targetUrl = extractUrl(incoming) ?: return false
         val streamTubeTarget = findStreamTubeTarget(context) ?: return false
@@ -68,23 +78,27 @@ object BridgeRouter {
         val probeIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com"))
         val handlers = pm.queryIntentActivities(probeIntent, PackageManager.MATCH_ALL)
 
-        val targetPackages = setOf(
-            "org.smarttube.beta",
-            "org.smarttube.stable",
-            "org.smarttube.next",
-            "org.schabi.newpipe"
-        )
+        // First pass: prefer exact known StreamTube / preferred packages in order
+        for (preferred in PREFERRED_PACKAGES) {
+            for (info in handlers) {
+                val pkg = info.activityInfo.packageName
+                if (pkg == preferred && pkg != context.packageName) {
+                    return TargetApp(pkg, info.activityInfo.name)
+                }
+            }
+        }
 
+        // Second pass: any package that looks like StreamTube / SmartTube
         for (info in handlers) {
             val pkg = info.activityInfo.packageName
             if (pkg != context.packageName &&
-                (pkg in targetPackages ||
-                        pkg.contains("smarttube", ignoreCase = true) ||
-                        pkg.contains("streamtube", ignoreCase = true))
+                (pkg.contains("streamtube", ignoreCase = true) ||
+                        pkg.contains("smarttube", ignoreCase = true))
             ) {
                 return TargetApp(pkg, info.activityInfo.name)
             }
         }
+
         return null
     }
 
