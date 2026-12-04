@@ -7,10 +7,13 @@ import android.net.Uri
 
 object BridgeRouter {
 
-    // Primary target: StreamTube (phone port of SmartTube)
+    // Primary targets: StreamTube (phone port of SmartTube)
     // https://github.com/shreyas-bangera/streamtube
+    // From smarttubetv/build.gradle productFlavors.stphone:
+    //   applicationId phoneBeta ? "org.smarttube.phone.beta" : "org.smarttube.phone"
     private val PREFERRED_PACKAGES = listOf(
-        "org.smarttube.phone",          // StreamTube (correct target)
+        "org.smarttube.phone",          // StreamTube (stable)
+        "org.smarttube.phone.beta",     // StreamTube Beta
         "org.smarttube.beta",
         "org.smarttube.stable",
         "org.smarttube.next",
