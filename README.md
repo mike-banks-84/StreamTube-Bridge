@@ -1,6 +1,9 @@
 # StreamTube Bridge (Material Design 3 / Material You)
 
-A modern, lightweight Android link-routing bridge app configured to seamlessly forward YouTube links, deep links, intents, and shares directly to **StreamTube Beta** (`free.youtube.streamtube`).
+A modern, lightweight Android link-routing bridge app that forwards YouTube links, deep links, intents, and shares directly to **StreamTube** (`org.smarttube.phone`).
+
+StreamTube is the phone port of SmartTube:  
+https://github.com/shreyas-bangera/streamtube
 
 ---
 
@@ -24,6 +27,12 @@ A modern, lightweight Android link-routing bridge app configured to seamlessly f
   - **YouTube Domains**: `youtube.com`, `www.youtube.com`, `m.youtube.com`, `youtu.be`, `music.youtube.com`, `gaming.youtube.com`, `kids.youtube.com` (over `http` and `https`)
   - **Custom Schemes**: `vnd.youtube`, `vnd.youtube.launch`, `youtube`
   - **System Actions**: `ACTION_VIEW`, `ACTION_MAIN` (`CATEGORY_LAUNCHER`), `ACTION_SEND` (`text/plain`), `MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH`, and Samsung/Android custom watch actions (`com.google.android.youtube.action.watch`).
+
+### 3. Target App Resolution
+The bridge looks for installed apps in this order:
+1. **StreamTube** – `org.smarttube.phone` (primary target)
+2. SmartTube variants (`org.smarttube.beta`, `org.smarttube.stable`, etc.) as fallback
+3. Any package containing "streamtube" or "smarttube"
 
 ---
 
