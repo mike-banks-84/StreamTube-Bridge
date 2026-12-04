@@ -1,16 +1,45 @@
-# StreamTube Bridge (Material 3 / Material You)
+# StreamTube Bridge (Material Design 3 / Material You)
 
-Lightweight Android link-routing bridge using package ID `com.banks.android.youtube` to forward YouTube links and shares directly to **StreamTube Beta**.
+A modern, lightweight Android link-routing bridge app configured to seamlessly forward YouTube links, deep links, intents, and shares directly to **StreamTube Beta** (`free.youtube.streamtube`).
+
+---
 
 ## Features
-- **Material 3 Dynamic Color (`DynamicColors.applyToActivitiesIfAvailable`)**: Pulls your live wallpaper palette automatically on Android 12+.
-- **Light / Dark / System Mode**: Instant day/night switching via `Theme.Material3.DayNight.NoActionBar` and edge-to-edge layout.
-- **Material You Themed Adaptive Icon**: Includes `<monochrome>` vector layer in `mipmap-anydpi-v26` so the launcher icon tints with your wallpaper when *Themed icons* is enabled.
-- **Headless Link & Share Interceptor (`BridgeActivity`)**: Catches `VIEW` and `SEND` intents with zero UI flash and hands off straight to StreamTube.
-- **GitHub Actions Auto-Build**: Push to `main` (or trigger **Run workflow** in the Actions tab) to download the compiled debug APK artifact.
 
-## Pre-Install Note
-If stock YouTube is still registered on your user profile, uninstall it for `user 0` first so Android allows installing an APK with `com.banks.android.youtube`:
+### 1. Material You / Material Design 3 Architecture
+- **Strict Material 3 UI**: Clean, minimal, uncluttered design utilizing Material 3 tonal surface hierarchy, rounded cards (`MaterialCardView`), dynamic color extraction (`DynamicColors.applyToActivitiesIfAvailable`), and standard Material 3 typography scale.
+- **Automatic System-Synced Theme**: Operates strictly in automatic system-synced Light/Dark mode (`AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM` / `Theme.Material3.DayNight.NoActionBar`). All manual theme toggles/selectors have been removed for a clean, zero-configuration experience.
+- **Display Cutout & Edge-to-Edge Support**: Implements `enableEdgeToEdge()`, `WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES` (and `ALWAYS` on supported API levels), and `WindowInsetsCompat` (`systemBars()` + `displayCutout()`) padding. Elements cleanly handle status bars, gesture bars, hole-punch cameras, and display cutouts without overlapping.
+
+### 2. System-Level YouTube Intent & Activity Compatibility
+- **Application ID**: `com.banks.android.youtube`
+- **Official Activity Aliases**: Exposes standard official YouTube entry-point aliases in `AndroidManifest.xml` targeting the bridge's main and router activities:
+  - `com.google.android.youtube.HomeActivity`
+  - `com.google.android.youtube.UrlActivity`
+  - `com.google.android.youtube.app.honeycomb.Shell$HomeActivity`
+  - `com.google.android.youtube.app.honeycomb.Shell$UrlActivity`
+  - `com.google.android.youtube.ManageNetworkUsageActivity`
+  - `com.google.android.youtube.WatchActivity`
+- **Comprehensive Intent Interception**: Registers intent filters with `android:autoVerify="true"` across:
+  - **YouTube Domains**: `youtube.com`, `www.youtube.com`, `m.youtube.com`, `youtu.be`, `music.youtube.com`, `gaming.youtube.com`, `kids.youtube.com` (over `http` and `https`)
+  - **Custom Schemes**: `vnd.youtube`, `vnd.youtube.launch`, `youtube`
+  - **System Actions**: `ACTION_VIEW`, `ACTION_MAIN` (`CATEGORY_LAUNCHER`), `ACTION_SEND` (`text/plain`), `MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH`, and Samsung/Android custom watch actions (`com.google.android.youtube.action.watch`).
+
+---
+
+## Important Platform Limitation Note
+
+> **Android Package Manager Limitation**: On non-rooted Android systems, third-party applications assigned a custom package ID (e.g., `com.banks.android.youtube`) cannot alter the result of `PackageManager.getPackageInfo("com.google.android.youtube")` when external components perform an explicit, hardcoded package name query for `com.google.android.youtube`.
+> 
+> However, by registering all official activity aliases, deep link schemes, domain intent filters with auto-verify, and media play intents, StreamTube Bridge maximizes system routing recognition across Samsung Daily Brief / Now Brief, Smart Select, Bixby, Google Assistant, and system-level link resolvers.
+
+---
+
+## Build & CI Verification
+
+This repository includes automated CI workflows via GitHub Actions (`.github/workflows/build-apk.yml`) that compile and verify the Android application package on every push and pull request.
+
+To build locally:
 ```bash
-pm uninstall -k --user 0 com.banks.android.youtube
+./gradlew assembleDebug
 ```
