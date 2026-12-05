@@ -6,4 +6,11 @@
     <string name="status_connected">Connected to %1$s</string>
     <string name="status_not_installed">Target not installed</string>
     <string name="package_info_format">Package: %1$s</string>
+    <string name="open_by_default_settings">Open by Default Settings</string>
+    <string name="error_opening_settings">Unable to open system settings</string>
+    <string name="adb_verification_title">Android 12+ Link Verification</string>
+    <string name="adb_verification_desc">To enable automatic link opening on Android 12+, verify links using ADB or Shizuku:</string>
+    <string name="adb_command_text">adb shell pm set-app-links --package com.banks.android.youtube 1 all\nadb shell pm set-app-links-user-selection --user 0 --package com.banks.android.youtube true youtube.com www.youtube.com m.youtube.com youtu.be music.youtube.com</string>
+    <string name="copy_adb_commands">Copy Commands</string>
+    <string name="adb_commands_copied">ADB commands copied to clipboard</string>
 </resources>
