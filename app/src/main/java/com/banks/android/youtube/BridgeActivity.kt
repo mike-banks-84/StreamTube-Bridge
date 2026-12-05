@@ -8,7 +8,7 @@ class BridgeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val routeHandled = BridgeRouter.routeIntent(this, intent)
+        val routeHandled = BridgeRouter.handleIntent(this, intent)
         if (!routeHandled) {
             Toast.makeText(this, "Unable to route YouTube link", Toast.LENGTH_SHORT).show()
         }
