@@ -7,6 +7,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,7 +24,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK with Gradle
         run: gradle assembleDebug
@@ -31,3 +34,18 @@ jobs:
         with:
           name: StreamTube-Bridge-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Prepare Release Asset
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk StreamTube-Bridge.apk
+
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          tag_name: v1.0.0
+          name: StreamTube Bridge Release
+          body: |
+            StreamTube Bridge APK build.
+            Download the `StreamTube-Bridge.apk` asset below directly to your device.
+          files: StreamTube-Bridge.apk
